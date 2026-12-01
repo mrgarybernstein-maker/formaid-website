@@ -295,6 +295,297 @@ footer {
   border-top: 1px solid var(--border);
   margin: 0;
 }
+
+/* ── KEYBOARD DEMO ── */
+.keyboard-demo {
+  display: flex;
+  gap: 3rem;
+  align-items: center;
+  margin-top: 3rem;
+  flex-wrap: wrap;
+}
+.phone-frame {
+  flex-shrink: 0;
+  width: 240px;
+  background: #111318;
+  border-radius: 36px;
+  border: 2px solid #2a2d38;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+  overflow: hidden;
+  position: relative;
+  margin: 0 auto;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .phone-frame {
+    background: #1a1c24;
+    border-color: #2a2d38;
+  }
+}
+.phone-notch {
+  height: 28px;
+  background: #111318;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.phone-notch-pill {
+  width: 72px;
+  height: 10px;
+  background: #000;
+  border-radius: 999px;
+}
+.phone-screen {
+  background: #f0f1f5;
+  min-height: 340px;
+  display: flex;
+  flex-direction: column;
+}
+.phone-form {
+  padding: 12px 10px 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.phone-form-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1a1c2e;
+  margin-bottom: 2px;
+  font-family: 'Inter', sans-serif;
+}
+.phone-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+}
+.phone-field-label {
+  font-size: 9px;
+  color: #666;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.phone-field-input {
+  background: #fff;
+  border: 1.5px solid #d8dae0;
+  border-radius: 7px;
+  padding: 6px 8px;
+  font-size: 11px;
+  color: #1a1c2e;
+  font-family: 'Inter', sans-serif;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  position: relative;
+}
+.phone-field-input.active {
+  border-color: #4f8ef7;
+  box-shadow: 0 0 0 2px rgba(79,142,247,0.2);
+}
+.phone-field-input .cursor {
+  display: inline-block;
+  width: 1.5px;
+  height: 12px;
+  background: #4f8ef7;
+  margin-left: 1px;
+  animation: blink 1s step-end infinite;
+  vertical-align: middle;
+}
+@keyframes blink { 50% { opacity: 0; } }
+.phone-field-value {
+  color: #1a1c2e;
+}
+.phone-kbd {
+  background: #d1d3db;
+  padding: 6px 4px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 120px;
+  transition: opacity 0.3s;
+}
+.kbd-row {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+}
+.kbd-key {
+  background: #fff;
+  border-radius: 4px;
+  font-size: 9px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  color: #1a1c2e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 0 #9ea0aa;
+  transition: transform 0.08s, background 0.08s;
+  user-select: none;
+  cursor: default;
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+}
+.kbd-key.wide { flex: 1.5; }
+.kbd-key.space { flex: 4; font-size: 8px; color: #888; }
+.kbd-key.dark { background: #aeb0ba; color: #1a1c2e; }
+.kbd-key.blue { background: #4f8ef7; color: #fff; }
+.kbd-key.pressed { transform: scale(0.9); background: #e0e2ea; }
+/* numeric/phone keyboards */
+.kbd-num-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  flex: 1;
+}
+.kbd-num-key {
+  background: #fff;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  color: #1a1c2e;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 0 #9ea0aa;
+  height: 28px;
+}
+.kbd-num-key .sub { font-size: 6px; color: #888; letter-spacing: 0.05em; }
+.kbd-num-key.dark { background: #aeb0ba; }
+.kbd-num-key.zero { font-size: 13px; }
+/* date picker */
+.kbd-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0 2px;
+  flex: 1;
+}
+.kbd-date-label {
+  font-size: 8px;
+  color: #888;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.kbd-date-wheels {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+  justify-content: center;
+}
+.kbd-date-wheel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  position: relative;
+  height: 72px;
+  overflow: hidden;
+}
+.kbd-date-wheel-track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  transition: transform 0.4s cubic-bezier(0.25,0.8,0.25,1);
+}
+.kbd-date-cell {
+  font-size: 10px;
+  font-family: 'Inter', sans-serif;
+  color: #aaa;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.kbd-date-cell.selected { color: #1a1c2e; font-weight: 700; font-size: 12px; }
+.kbd-date-wheel::before, .kbd-date-wheel::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  height: 24px;
+  pointer-events: none;
+  z-index: 1;
+}
+.kbd-date-wheel::before { top: 0; background: linear-gradient(to bottom, #d1d3db, transparent); }
+.kbd-date-wheel::after  { bottom: 0; background: linear-gradient(to top, #d1d3db, transparent); }
+.kbd-date-sep {
+  font-size: 11px; color: #888; display: flex; align-items: center; padding: 0 1px;
+}
+/* kbd type badge */
+.kbd-type-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ai-color);
+  font-family: 'Syne', sans-serif;
+  letter-spacing: -0.01em;
+  transition: opacity 0.2s;
+}
+.kbd-type-badge .badge-icon { font-size: 1rem; }
+
+/* Demo right panel */
+.demo-panel {
+  flex: 1;
+  min-width: 200px;
+}
+.demo-panel .section-label { margin-bottom: 0.4rem; }
+.demo-panel h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(1.3rem, 3.5vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  margin-bottom: 0.75rem;
+}
+.demo-fields-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+.demo-field-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.8rem;
+  color: var(--muted);
+  transition: border-color 0.25s, color 0.25s, background 0.25s;
+  cursor: pointer;
+}
+.demo-field-item.active {
+  border-color: var(--ai-color);
+  color: var(--fg);
+  background: var(--accent-glow);
+}
+.demo-field-item .dfi-icon { font-size: 1rem; }
+.demo-field-item .dfi-label { font-weight: 500; }
+.demo-field-item .dfi-kbd {
+  margin-left: auto;
+  font-size: 0.7rem;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  color: var(--ai-color);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.demo-field-item.active .dfi-kbd { opacity: 1; }
 </style>
 </head>
 <body>
@@ -358,6 +649,76 @@ footer {
 
   <hr class="divider">
 
+  <!-- KEYBOARD DEMO SECTION -->
+  <section id="keyboard-demo">
+    <div class="keyboard-demo">
+      <!-- Phone mockup -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0.75rem;">
+        <div class="phone-frame" id="phoneFrame">
+          <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+          <div class="phone-screen">
+            <div class="phone-form">
+              <div class="phone-form-title">Patient Registration</div>
+              <div class="phone-field" data-field="0" onclick="activateField(0)">
+                <div class="phone-field-label">Full name</div>
+                <div class="phone-field-input" id="pf0"><span class="phone-field-value" id="pfv0"></span><span class="cursor" id="pfc0" style="display:none"></span></div>
+              </div>
+              <div class="phone-field" data-field="1" onclick="activateField(1)">
+                <div class="phone-field-label">Date of birth</div>
+                <div class="phone-field-input" id="pf1"><span class="phone-field-value" id="pfv1"></span><span class="cursor" id="pfc1" style="display:none"></span></div>
+              </div>
+              <div class="phone-field" data-field="2" onclick="activateField(2)">
+                <div class="phone-field-label">Phone number</div>
+                <div class="phone-field-input" id="pf2"><span class="phone-field-value" id="pfv2"></span><span class="cursor" id="pfc2" style="display:none"></span></div>
+              </div>
+              <div class="phone-field" data-field="3" onclick="activateField(3)">
+                <div class="phone-field-label">Health card #</div>
+                <div class="phone-field-input" id="pf3"><span class="phone-field-value" id="pfv3"></span><span class="cursor" id="pfc3" style="display:none"></span></div>
+              </div>
+            </div>
+            <!-- Keyboard area -->
+            <div id="kbdArea" style="margin-top:auto;"></div>
+          </div>
+        </div>
+        <div class="kbd-type-badge" id="kbdBadge" style="opacity:0;">
+          <span class="badge-icon" id="kbdBadgeIcon"></span>
+          <span id="kbdBadgeText"></span>
+        </div>
+      </div>
+
+      <!-- Right panel -->
+      <div class="demo-panel">
+        <p class="section-label">Smart keyboards</p>
+        <h3>The keyboard changes<br>with every field</h3>
+        <p class="section-body" style="font-size:0.875rem;">No more number-pad fumbling on a name field, or hunting for the dash key on a phone number. FormAid sets the right keyboard automatically — tap a field to see it switch.</p>
+        <div class="demo-fields-list">
+          <div class="demo-field-item" id="dfi0" onclick="activateField(0)">
+            <span class="dfi-icon">🔤</span>
+            <span class="dfi-label">Full name</span>
+            <span class="dfi-kbd">ABC</span>
+          </div>
+          <div class="demo-field-item" id="dfi1" onclick="activateField(1)">
+            <span class="dfi-icon">📅</span>
+            <span class="dfi-label">Date of birth</span>
+            <span class="dfi-kbd">DATE</span>
+          </div>
+          <div class="demo-field-item" id="dfi2" onclick="activateField(2)">
+            <span class="dfi-icon">📞</span>
+            <span class="dfi-label">Phone number</span>
+            <span class="dfi-kbd">PHONE</span>
+          </div>
+          <div class="demo-field-item" id="dfi3" onclick="activateField(3)">
+            <span class="dfi-icon">🔢</span>
+            <span class="dfi-label">Health card #</span>
+            <span class="dfi-kbd">NUM</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
   <section id="how">
     <p class="section-label">How it works</p>
     <h2 class="section-title">From form to live URL in minutes</h2>
@@ -401,5 +762,200 @@ footer {
   <p>formaid.ca &nbsp;·&nbsp; info@formaid.ca</p>
 </footer>
 
+<script>
+// ── Keyboard demo ──
+const FIELDS = [
+  {
+    id: 0, type: 'text', label: 'ABC keyboard', icon: '🔤',
+    value: 'Sarah Mitchell',
+    kbd: () => qwerty()
+  },
+  {
+    id: 1, type: 'date', label: 'Date picker', icon: '📅',
+    value: '1985 / 03 / 14',
+    kbd: () => datePicker()
+  },
+  {
+    id: 2, type: 'phone', label: 'Phone keypad', icon: '📞',
+    value: '(514) 555-0192',
+    kbd: () => numPad(true)
+  },
+  {
+    id: 3, type: 'number', label: 'Number pad', icon: '🔢',
+    value: 'MITI 8503 142',
+    kbd: () => numPad(false)
+  }
+];
+
+let activeField = -1;
+let autoTimer = null;
+let typeTimer = null;
+
+function qwerty() {
+  const rows = [
+    ['Q','W','E','R','T','Y','U','I','O','P'],
+    ['A','S','D','F','G','H','J','K','L'],
+    ['⇧','Z','X','C','V','B','N','M','⌫'],
+    ['123','space','return']
+  ];
+  const kbd = document.createElement('div');
+  kbd.className = 'phone-kbd';
+  rows.forEach((row, ri) => {
+    const r = document.createElement('div');
+    r.className = 'kbd-row';
+    row.forEach(k => {
+      const el = document.createElement('div');
+      el.className = 'kbd-key' + (k==='⇧'||k==='⌫'||k==='123'?' dark':'') + (k==='return'?' blue':'') + (k==='space'?' space':'');
+      el.textContent = k==='space' ? 'space' : k;
+      r.appendChild(el);
+    });
+    kbd.appendChild(r);
+  });
+  return kbd;
+}
+
+function numPad(isPhone) {
+  const keys = ['1','2','3','4','5','6','7','8','9','*','0','#'];
+  const subs = isPhone ? ['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ','','+ ',''] : [];
+  const kbd = document.createElement('div');
+  kbd.className = 'phone-kbd';
+  kbd.style.paddingTop = '8px';
+  const grid = document.createElement('div');
+  grid.className = 'kbd-num-grid';
+  keys.forEach((k,i) => {
+    const el = document.createElement('div');
+    el.className = 'kbd-num-key' + (k==='*'||k==='#'?'':''  );
+    const num = document.createElement('div');
+    num.textContent = k;
+    el.appendChild(num);
+    if(isPhone && subs[i]) {
+      const sub = document.createElement('div');
+      sub.className = 'sub';
+      sub.textContent = subs[i];
+      el.appendChild(sub);
+    }
+    grid.appendChild(el);
+  });
+  kbd.appendChild(grid);
+  return kbd;
+}
+
+function datePicker() {
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const days   = ['10','11','12','13','14','15','16'];
+  const years  = ['1983','1984','1985','1986','1987'];
+
+  const kbd = document.createElement('div');
+  kbd.className = 'phone-kbd';
+  kbd.style.display = 'flex';
+  kbd.style.flexDirection = 'column';
+  kbd.style.alignItems = 'center';
+
+  const lbl = document.createElement('div');
+  lbl.className = 'kbd-date-label';
+  lbl.textContent = 'Date of Birth';
+  kbd.appendChild(lbl);
+
+  const wheels = document.createElement('div');
+  wheels.className = 'kbd-date-wheels';
+
+  function makeWheel(items, selIdx) {
+    const w = document.createElement('div');
+    w.className = 'kbd-date-wheel';
+    const track = document.createElement('div');
+    track.className = 'kbd-date-wheel-track';
+    // show 3 items: before, selected, after
+    [-1,0,1].forEach(offset => {
+      const idx = (selIdx + offset + items.length) % items.length;
+      const cell = document.createElement('div');
+      cell.className = 'kbd-date-cell' + (offset===0?' selected':'');
+      cell.textContent = items[idx];
+      track.appendChild(cell);
+    });
+    w.appendChild(track);
+    return w;
+  }
+  function makeSep() {
+    const s = document.createElement('div');
+    s.className = 'kbd-date-sep';
+    s.textContent = '/';
+    return s;
+  }
+
+  wheels.appendChild(makeWheel(months, 2)); // Mar
+  wheels.appendChild(makeSep());
+  wheels.appendChild(makeWheel(days, 4));   // 14
+  wheels.appendChild(makeSep());
+  wheels.appendChild(makeWheel(years, 2));  // 1985
+  kbd.appendChild(wheels);
+
+  // Animate the wheels scrolling slowly
+  let tick = 0;
+  const anim = setInterval(() => {
+    tick++;
+    if (!document.getElementById('kbdArea').contains(kbd)) { clearInterval(anim); return; }
+    // wiggle month wheel
+    const tracks = kbd.querySelectorAll('.kbd-date-wheel-track');
+    if(tracks[0]) tracks[0].style.transform = `translateY(${Math.sin(tick*0.07)*3}px)`;
+    if(tracks[2]) tracks[2].style.transform = `translateY(${Math.sin(tick*0.05+1)*2}px)`;
+    if(tracks[4]) tracks[4].style.transform = `translateY(${Math.sin(tick*0.04+2)*2}px)`;
+  }, 50);
+
+  return kbd;
+}
+
+function activateField(idx) {
+  // Clear auto-advance
+  if(autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+  if(typeTimer) { clearInterval(typeTimer); typeTimer = null; }
+
+  // Deactivate all
+  document.querySelectorAll('.phone-field-input').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.phone-field .cursor').forEach(el => el.style.display='none');
+  document.querySelectorAll('.demo-field-item').forEach(el => el.classList.remove('active'));
+
+  activeField = idx;
+  const f = FIELDS[idx];
+
+  // Activate phone field
+  document.getElementById('pf'+idx).classList.add('active');
+  document.getElementById('pfc'+idx).style.display = 'inline-block';
+
+  // Activate list item
+  document.getElementById('dfi'+idx).classList.add('active');
+
+  // Show keyboard
+  const area = document.getElementById('kbdArea');
+  area.innerHTML = '';
+  area.appendChild(f.kbd());
+
+  // Badge
+  const badge = document.getElementById('kbdBadge');
+  document.getElementById('kbdBadgeIcon').textContent = f.icon;
+  document.getElementById('kbdBadgeText').textContent = f.label;
+  badge.style.opacity = '1';
+  badge.style.transition = 'opacity 0.3s';
+
+  // Type value letter by letter if not already filled
+  const valEl = document.getElementById('pfv'+idx);
+  if (!valEl.textContent) {
+    let pos = 0;
+    const target = f.value;
+    typeTimer = setInterval(() => {
+      pos++;
+      valEl.textContent = target.slice(0, pos);
+      if (pos >= target.length) { clearInterval(typeTimer); typeTimer = null; }
+    }, 60);
+  }
+
+  // Auto-advance after 3s
+  autoTimer = setTimeout(() => {
+    activateField((idx + 1) % FIELDS.length);
+  }, 3200);
+}
+
+// Start demo after short delay
+setTimeout(() => activateField(0), 800);
+</script>
 </body>
 </html>
