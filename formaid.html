@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FormAid</title>
+<meta name="description" content="FormAid turns any paper form, screenshot, or web page into a live, mobile-ready form in minutes — no coding required.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@400;500&display=swap">
+
+<style>
+/* Layout: single-column with full-bleed hero, stacked feature cards, footer */
+:root {
+  --bg: #0d0f14;
+  --surface: #161920;
+  --border: #242830;
+  --fg: #e8eaf0;
+  --muted: #8890a4;
+  --ai-color: #4f8ef7;       /* the AI highlight */
+  --aid-color: #e8eaf0;      /* the AID part */
+  --accent-glow: rgba(79,142,247,0.18);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f5f6fa;
+    --surface: #ffffff;
+    --border: #e2e4ec;
+    --fg: #0d0f14;
+    --muted: #5a6278;
+    --ai-color: #1a5fd4;
+    --aid-color: #0d0f14;
+    --accent-glow: rgba(26,95,212,0.10);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --border: #e2e4ec;
+  --fg: #0d0f14;
+  --muted: #5a6278;
+  --ai-color: #1a5fd4;
+  --aid-color: #0d0f14;
+  --accent-glow: rgba(26,95,212,0.10);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── NAV ── */
+nav {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding-left: max(2rem, env(safe-area-inset-left, 0px));
+  padding-right: max(2rem, env(safe-area-inset-right, 0px));
+}
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.nav-logo .ai { color: var(--ai-color); }
+.nav-logo .aid { color: var(--aid-color); }
+.nav-link {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+.nav-link:hover { color: var(--fg); }
+
+/* ── HERO ── */
+.hero {
+  text-align: center;
+  padding: 7rem 1rem 5rem;
+  max-width: 760px;
+  margin: 0 auto;
+}
+.hero-eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ai-color);
+  background: var(--accent-glow);
+  border: 1px solid color-mix(in srgb, var(--ai-color) 30%, transparent);
+  border-radius: 100px;
+  padding: 0.3rem 0.9rem;
+  margin-bottom: 2rem;
+}
+.hero-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(3rem, 10vw, 5.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  margin-bottom: 1.5rem;
+}
+.hero-title .ai { color: var(--ai-color); }
+.hero-sub {
+  font-size: clamp(1rem, 2.5vw, 1.2rem);
+  color: var(--muted);
+  max-width: 520px;
+  margin: 0 auto 2.5rem;
+  line-height: 1.65;
+}
+.cta-row {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.btn {
+  display: inline-block;
+  padding: 0.75rem 1.75rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: opacity 0.2s, transform 0.15s;
+  cursor: pointer;
+}
+.btn:hover { opacity: 0.85; transform: translateY(-1px); }
+.btn-primary {
+  background: var(--ai-color);
+  color: #fff;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--fg);
+  border: 1px solid var(--border);
+}
+
+/* ── SECTION ── */
+section {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 4rem 0;
+}
+.section-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ai-color);
+  margin-bottom: 0.6rem;
+}
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  text-wrap: balance;
+  margin-bottom: 1rem;
+}
+.section-body {
+  color: var(--muted);
+  max-width: 540px;
+  line-height: 1.7;
+}
+
+/* ── FEATURES ── */
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-top: 3rem;
+}
+.feature {
+  background: var(--surface);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.feature-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.feature-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.feature-desc {
+  font-size: 0.875rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ── HOW IT WORKS ── */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 3rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  padding: 2rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.step:last-child { border-bottom: none; }
+.step-num {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--accent-glow);
+  border: 1px solid color-mix(in srgb, var(--ai-color) 40%, transparent);
+  color: var(--ai-color);
+  font-family: 'Syne', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.step-text strong {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+.step-text p {
+  font-size: 0.875rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 2.5rem 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding-left: max(2rem, env(safe-area-inset-left, 0px));
+  padding-right: max(2rem, env(safe-area-inset-right, 0px));
+}
+.footer-logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+.footer-logo .ai { color: var(--ai-color); }
+
+/* ── DIVIDER ── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 0;
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo"><span class="ai">AI</span><span class="aid">d</span></a>
+  <a href="mailto:info@formaid.ca" class="nav-link">Contact</a>
+</nav>
+
+<main>
+  <div class="hero">
+    <span class="hero-eyebrow">Powered by artificial intelligence</span>
+    <h1 class="hero-title"><span class="ai">AI</span>d for your forms</h1>
+    <p class="hero-sub">FormAid turns any paper form, screenshot, or web page into a live, mobile-ready form in minutes — no coding required.</p>
+    <div class="cta-row">
+      <a href="mailto:info@formaid.ca" class="btn btn-primary">Get in touch</a>
+      <a href="#how" class="btn btn-ghost">See how it works</a>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <section>
+    <p class="section-label">What we do</p>
+    <h2 class="section-title">Forms that work the way people do</h2>
+    <p class="section-body">From a photo of a paper form to a shareable URL — FormAid's AI reads your form, generates the fields, and publishes it online. No developers. No delays.</p>
+
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">📸</div>
+        <div class="feature-title">AI Import</div>
+        <div class="feature-desc">Paste a screenshot, a photo, or a web page URL. The AI reads your form and builds all the fields automatically.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">📱</div>
+        <div class="feature-title">Mobile-first</div>
+        <div class="feature-desc">Every form adapts to any screen. Phone keyboards switch automatically for dates, phone numbers, and postal codes.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">✅</div>
+        <div class="feature-title">Smart validation</div>
+        <div class="feature-desc">Dates, emails, health card numbers, and postal codes are validated instantly — before the form is ever submitted.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Straight to your spreadsheet</div>
+        <div class="feature-desc">Every submission lands in a Google Sheet automatically. No manual data entry, no downloads.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🎨</div>
+        <div class="feature-title">Your brand</div>
+        <div class="feature-desc">Choose colours, fonts, and your logo. Forms look like they belong to your organization.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🔗</div>
+        <div class="feature-title">Instant publishing</div>
+        <div class="feature-desc">One click publishes to a permanent URL you can share by email, text, or QR code.</div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section id="how">
+    <p class="section-label">How it works</p>
+    <h2 class="section-title">From form to live URL in minutes</h2>
+    <p class="section-body">The whole process happens in your browser. Nothing to install.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <strong>Show the AI your form</strong>
+          <p>Paste a screenshot, a photo of a paper form, or a web page URL. FormAid's AI reads the content and identifies every field.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <strong>Review and refine</strong>
+          <p>Fields appear in the visual builder. Adjust labels, field types, and options — or add new fields by typing a name and letting the AI suggest the right type.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <strong>Style to match your brand</strong>
+          <p>Set colours, fonts, corner radius, and upload your logo. The live preview updates as you go.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-text">
+          <strong>Publish and share</strong>
+          <p>One click creates a permanent URL. Share it by email, embed it on your website, or print it as a QR code.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-logo"><span class="ai">AI</span>d</div>
+  <p>formaid.ca &nbsp;·&nbsp; info@formaid.ca</p>
+</footer>
+
+</body>
+</html>
