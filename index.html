@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- formaid.html | Updated: 2026-12-01 19:06 EST -->
+<!-- formaid.html | Updated: 2026-12-01 19:33 EST -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -497,6 +497,10 @@ footer {
                   <div class="phone-field-label">Health card #</div>
                   <div class="phone-field-input" id="pf3"><span class="phone-field-value" id="pfv3"></span><span class="cursor" id="pfc3" style="display:none"></span></div>
                 </div>
+                <div class="phone-field" onclick="activateField(4)">
+                  <div class="phone-field-label">Postal code</div>
+                  <div class="phone-field-input" id="pf4"><span class="phone-field-value" id="pfv4"></span><span class="cursor" id="pfc4" style="display:none"></span></div>
+                </div>
               </div>
               <div id="kbdArea" style="margin-top:auto;"></div>
             </div>
@@ -529,6 +533,11 @@ footer {
               <span class="dfi-icon">🔢</span>
               <span class="dfi-label">Health card #</span>
               <span class="dfi-kbd">NUM</span>
+            </div>
+            <div class="demo-field-item" id="dfi4" onclick="activateField(4)">
+              <span class="dfi-icon">🏠</span>
+              <span class="dfi-label">Postal code</span>
+              <span class="dfi-kbd">ABC+123</span>
             </div>
           </div>
         </div>
@@ -628,7 +637,8 @@ const FIELDS = [
   { id:0, label:'ABC keyboard',  icon:'🔤', value:'Sarah Mitchell',   kbd: qwerty   },
   { id:1, label:'Date picker',   icon:'📅', value:'1985 / 03 / 14',   kbd: datePicker },
   { id:2, label:'Phone keypad',  icon:'📞', value:'(514) 555-0192',   kbd: ()=>numPad(true)  },
-  { id:3, label:'Number pad',    icon:'🔢', value:'MITI 8503 142',    kbd: ()=>numPad(false) }
+  { id:3, label:'Number pad',    icon:'🔢', value:'MITI 8503 142',    kbd: ()=>numPad(false) },
+  { id:4, label:'Letter + number', icon:'🏠', value:'H3G 1A4',        kbd: postalKbd }
 ];
 
 let activeField = -1, autoTimer = null, typeTimer = null, litTimer = null;
@@ -748,25 +758,65 @@ function datePicker() {
   return kbd;
 }
 
-/* ── Flash random keys to show the keyboard is "live" ── */
+/* ── Postal code keyboard: letters on top, number strip below ── */
+function postalKbd() {
+  const kbd = document.createElement('div');
+  kbd.className = 'phone-kbd';
+  kbd.style.paddingTop = '6px';
+
+  const lbl = document.createElement('div');
+  lbl.style.cssText = 'text-align:center;font-size:8px;color:#888;font-family:Inter,sans-serif;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:3px;';
+  lbl.textContent = 'Letters & Numbers';
+  kbd.appendChild(lbl);
+
+  // 2 alpha rows
+  [['Q','W','E','R','T','Y','U','I','O','P'],['A','S','D','F','G','H','J','K','L']].forEach(row => {
+    const r = document.createElement('div'); r.className = 'kbd-row';
+    row.forEach(k => {
+      const el = document.createElement('div'); el.className = 'kbd-key';
+      el.textContent = k; r.appendChild(el);
+    });
+    kbd.appendChild(r);
+  });
+
+  // number strip — highlighted background to show it's special
+  const nr = document.createElement('div'); nr.className = 'kbd-row';
+  ['1','2','3','4','5','6','7','8','9','0'].forEach(k => {
+    const el = document.createElement('div');
+    el.className = 'kbd-key';
+    el.style.background = '#b8c8f0';
+    el.style.fontWeight = '700';
+    el.textContent = k; nr.appendChild(el);
+  });
+  kbd.appendChild(nr);
+
+  // bottom row
+  const br = document.createElement('div'); br.className = 'kbd-row';
+  [['⇧','dark'],['space','space'],['⌫','dark'],['return','blue']].forEach(([k,cls]) => {
+    const el = document.createElement('div');
+    el.className = 'kbd-key ' + cls;
+    el.textContent = k === 'space' ? 'space' : k;
+    if (k === 'space') el.style.flex = '3';
+    br.appendChild(el);
+  });
+  kbd.appendChild(br);
+  return kbd;
+}
+
+/* ── Flash random keys — one at a time, slower ── */
 function startKeyFlash() {
   if (litTimer) clearInterval(litTimer);
   litTimer = setInterval(() => {
     const area = document.getElementById('kbdArea');
     if (!area) return;
-    // pick all flashable keys
     const keys = area.querySelectorAll('.kbd-key:not(.dark):not(.blue):not(.space), .kbd-num-key:not(.dark)');
     if (!keys.length) return;
-    // un-light previous
     area.querySelectorAll('.lit').forEach(k => k.classList.remove('lit'));
-    // light 1–2 random keys
-    const count = Math.random() < 0.4 ? 2 : 1;
-    for (let i = 0; i < count; i++) {
-      const k = keys[Math.floor(Math.random() * keys.length)];
-      k.classList.add('lit');
-      setTimeout(() => k.classList.remove('lit'), 180);
-    }
-  }, 220);
+    // one key at a time
+    const k = keys[Math.floor(Math.random() * keys.length)];
+    k.classList.add('lit');
+    setTimeout(() => k.classList.remove('lit'), 300);
+  }, 550);
 }
 
 /* ── Activate a field ── */
@@ -816,7 +866,7 @@ function activateField(idx) {
   }
 
   // auto-advance
-  autoTimer = setTimeout(() => activateField((idx + 1) % FIELDS.length), 3400);
+  autoTimer = setTimeout(() => activateField((idx + 1) % FIELDS.length), 3600);
 }
 
 // kick off
