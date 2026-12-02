@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- formaid.html | Updated: 2026-12-01 21:05 EST -->
+<!-- formaid.html | Updated: 2026-12-01 21:28 EST -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -634,12 +634,23 @@ footer {
 
 <script>
 // ── Keyboard demo ──
+// kbdFor(ch) returns a keyboard-builder fn for that character.
+// Fields with a single kbd use it for every character.
+// Fields with dynamic switching use a per-char resolver.
+function isAlpha(ch) { return /[A-Za-z]/.test(ch); }
+function isDigit(ch) { return /[0-9]/.test(ch); }
+
 const FIELDS = [
-  { id:0, label:'ABC keyboard',  icon:'🔤', value:'Sarah Mitchell',   kbd: qwerty   },
-  { id:1, label:'Date picker',   icon:'📅', value:'1985 / 03 / 14',   kbd: datePicker },
-  { id:2, label:'Phone keypad',  icon:'📞', value:'(514) 555-0192',   kbd: ()=>numPad(true)  },
-  { id:3, label:'Number pad',    icon:'🔢', value:'MITI 8503 142',    kbd: ()=>numPad(false) },
-  { id:4, label:'Letter + number', icon:'🏠', value:'H3G 1A4',        kbd: postalKbd }
+  { id:0, label:'ABC keyboard',    icon:'🔤', value:'Sarah Mitchell',
+    kbdFor: () => qwerty },
+  { id:1, label:'Date picker',     icon:'📅', value:'1985 / 03 / 14',
+    kbdFor: () => datePicker },
+  { id:2, label:'Phone keypad',    icon:'📞', value:'(514) 555-0192',
+    kbdFor: () => () => numPad(true) },
+  { id:3, label:'Number pad',      icon:'🔢', value:'MITI 8503 142',
+    kbdFor: ch => isAlpha(ch) ? qwerty : () => numPad(false) },
+  { id:4, label:'Letter + number', icon:'🏠', value:'H3G 1A4',
+    kbdFor: ch => isAlpha(ch) ? qwerty : () => numPad(false) }
 ];
 
 let activeField = -1, autoTimer = null, typeTimer = null, litTimer = null;
@@ -761,49 +772,26 @@ function datePicker() {
   return kbd;
 }
 
-/* ── Postal code keyboard: letters on top, number strip below ── */
-function postalKbd() {
-  const kbd = document.createElement('div');
-  kbd.className = 'phone-kbd';
-  kbd.style.paddingTop = '6px';
-
-  const lbl = document.createElement('div');
-  lbl.style.cssText = 'text-align:center;font-size:8px;color:#888;font-family:Inter,sans-serif;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:3px;';
-  lbl.textContent = 'Letters & Numbers';
-  kbd.appendChild(lbl);
-
-  // 2 alpha rows
-  [['Q','W','E','R','T','Y','U','I','O','P'],['A','S','D','F','G','H','J','K','L']].forEach(row => {
-    const r = document.createElement('div'); r.className = 'kbd-row';
-    row.forEach(k => {
-      const el = document.createElement('div'); el.className = 'kbd-key';
-      el.textContent = k; r.appendChild(el);
-    });
-    kbd.appendChild(r);
-  });
-
-  // number strip — highlighted background to show it's special
-  const nr = document.createElement('div'); nr.className = 'kbd-row';
-  ['1','2','3','4','5','6','7','8','9','0'].forEach(k => {
-    const el = document.createElement('div');
-    el.className = 'kbd-key';
-    el.style.background = '#b8c8f0';
-    el.style.fontWeight = '700';
-    el.textContent = k; nr.appendChild(el);
-  });
-  kbd.appendChild(nr);
-
-  // bottom row
-  const br = document.createElement('div'); br.className = 'kbd-row';
-  [['⇧','dark'],['space','space'],['⌫','dark'],['return','blue']].forEach(([k,cls]) => {
-    const el = document.createElement('div');
-    el.className = 'kbd-key ' + cls;
-    el.textContent = k === 'space' ? 'space' : k;
-    if (k === 'space') el.style.flex = '3';
-    br.appendChild(el);
-  });
-  kbd.appendChild(br);
-  return kbd;
+/* ── Typewriter click sound (Web Audio) ── */
+let audioCtx = null;
+function typeClick() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.04, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 8) * 0.35;
+    }
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    // slight high-pass to give it a crisp tap quality
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = 800;
+    src.connect(filter);
+    filter.connect(audioCtx.destination);
+    src.start();
+  } catch(e) {}
 }
 
 /* ── Flash the key matching character ch; fall back to random ── */
@@ -868,8 +856,33 @@ function activateField(idx) {
   _doActivate(idx);
 }
 
+/* ── Swap kbdArea to a new keyboard builder fn, fade in/out ── */
+let currentKbdBuilder = null;
+function swapKeyboard(builderFn, onDone) {
+  const area = document.getElementById('kbdArea');
+  const doInsert = () => {
+    area.innerHTML = '';
+    const newKbd = builderFn();
+    area.appendChild(newKbd);
+    if (typeof newKbd._startWobble === 'function') newKbd._startWobble();
+    currentKbdBuilder = builderFn;
+    area.style.transition = 'opacity 0.18s';
+    area.style.opacity = '1';
+    if (onDone) setTimeout(onDone, 200);
+  };
+  if (area.children.length && area.style.opacity !== '0') {
+    area.style.transition = 'opacity 0.14s';
+    area.style.opacity = '0';
+    setTimeout(doInsert, 150);
+  } else {
+    area.style.opacity = '0';
+    setTimeout(doInsert, 40);
+  }
+}
+
 function _doActivate(idx) {
   if (litTimer) { clearInterval(litTimer); litTimer = null; }
+  if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
 
   // deactivate everything
   document.querySelectorAll('.phone-field-input').forEach(el => el.classList.remove('active'));
@@ -886,54 +899,81 @@ function _doActivate(idx) {
   document.getElementById('kbdBadgeText').textContent = f.label;
   document.getElementById('kbdBadge').style.opacity = '1';
 
-  const area = document.getElementById('kbdArea');
+  const valEl = document.getElementById('pfv'+idx);
+  const target = f.value;
 
-  // Step 2 — after 1 s pause, swap keyboard
+  // Step 2 — after 1 s pause, show first keyboard
   setTimeout(() => {
     if (activeField !== idx) return;
 
-    // fade out old keyboard
-    area.style.transition = 'opacity 0.2s';
-    area.style.opacity = '0';
-
-    setTimeout(() => {
+    // determine first character's keyboard
+    const firstBuilder = f.kbdFor(target[0] || '');
+    swapKeyboard(firstBuilder, () => {
       if (activeField !== idx) return;
-      area.innerHTML = '';
-      const newKbd = f.kbd();
-      area.appendChild(newKbd);
-      // start wobble after insertion (date picker)
-      if (typeof newKbd._startWobble === 'function') newKbd._startWobble();
 
-      area.style.transition = 'opacity 0.25s';
-      area.style.opacity = '1';
-
-      // activate input box (white bg, blue border) — visible now that keyboard is showing
+      // activate input box
       document.getElementById('pf'+idx).classList.add('active');
       document.getElementById('pfc'+idx).style.display = 'inline-block';
+      valEl.textContent = '';
 
-      // Step 3 — after another 1 s pause, start typing
+      // Step 3 — after 1 s pause, start typing
       setTimeout(() => {
         if (activeField !== idx) return;
-        const valEl = document.getElementById('pfv'+idx);
-        valEl.textContent = '';
         let pos = 0;
-        const target = f.value;
-        if (typeTimer) clearInterval(typeTimer);
-        typeTimer = setInterval(() => {
-          if (activeField !== idx) { clearInterval(typeTimer); typeTimer = null; return; }
+
+        function typeNext() {
+          if (activeField !== idx) return;
+          if (pos >= target.length) return; // done
+
+          const ch = target[pos];
           pos++;
           valEl.textContent = target.slice(0, pos);
-          flashKey(target[pos - 1]);
-          if (pos >= target.length) { clearInterval(typeTimer); typeTimer = null; }
-        }, 190);
+          typeClick();
+          flashKey(ch);
+
+          if (pos >= target.length) return; // finished
+
+          // check if next character needs a different keyboard
+          const nextCh = target[pos];
+          const nextBuilder = f.kbdFor(nextCh);
+          const needsSwap = nextBuilder !== currentKbdBuilder &&
+                            nextBuilder.toString() !== currentKbdBuilder.toString();
+
+          if (needsSwap && nextCh !== ' ' && nextCh !== '/' && nextCh !== '(' &&
+              nextCh !== ')' && nextCh !== '-' && nextCh !== '+') {
+            // pause before swap, swap, pause after, then continue
+            setTimeout(() => {
+              if (activeField !== idx) return;
+              swapKeyboard(nextBuilder, () => {
+                setTimeout(typeNext, 240);
+              });
+            }, 300);
+          } else {
+            setTimeout(typeNext, 240);
+          }
+        }
+
+        typeNext();
       }, 1000);
+    });
+  }, 1000);
 
-    }, 220); // keyboard swap delay (after fade-out)
-  }, 1000); // pause after field highlight
+  // auto-advance: generous budget — 1s highlight + 0.4s kbd + 1s pause + chars*240ms + swaps*600ms + 1s buffer
+  const swapCount = countKbdSwaps(f);
+  const typingMs = target.length * 240;
+  autoTimer = setTimeout(() => activateField((idx + 1) % FIELDS.length),
+    1000 + 400 + 1000 + typingMs + swapCount * 600 + 1200);
+}
 
-  // total cycle: 1s + 0.22s swap + 1s + typing(~190ms×chars) + buffer → ~6.5s
-  const typingMs = f.value.length * 190;
-  autoTimer = setTimeout(() => activateField((idx + 1) % FIELDS.length), 1000 + 220 + 1000 + typingMs + 800);
+function countKbdSwaps(f) {
+  // count how many times the keyboard changes across the value
+  let swaps = 0, lastBuilder = null;
+  for (const ch of f.value) {
+    const b = f.kbdFor(ch);
+    if (lastBuilder && b !== lastBuilder && ch !== ' ' && ch !== '/' && ch !== '(' && ch !== ')' && ch !== '-') swaps++;
+    lastBuilder = b;
+  }
+  return swaps;
 }
 
 // kick off — blank first, then start
