@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- formaid.html | Updated: 2026-12-01 19:33 EST -->
+<!-- formaid.html | Updated: 2026-12-01 20:08 EST -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -803,7 +803,7 @@ function postalKbd() {
   return kbd;
 }
 
-/* ── Flash random keys — one at a time, slower ── */
+/* ── Flash random keys — one at a time, slow ── */
 function startKeyFlash() {
   if (litTimer) clearInterval(litTimer);
   litTimer = setInterval(() => {
@@ -812,11 +812,32 @@ function startKeyFlash() {
     const keys = area.querySelectorAll('.kbd-key:not(.dark):not(.blue):not(.space), .kbd-num-key:not(.dark)');
     if (!keys.length) return;
     area.querySelectorAll('.lit').forEach(k => k.classList.remove('lit'));
-    // one key at a time
     const k = keys[Math.floor(Math.random() * keys.length)];
     k.classList.add('lit');
-    setTimeout(() => k.classList.remove('lit'), 300);
-  }, 550);
+    setTimeout(() => k.classList.remove('lit'), 350);
+  }, 800);
+}
+
+/* ── Highlight the active phone-field row ── */
+function highlightPhoneField(idx) {
+  document.querySelectorAll('.phone-field').forEach((el, i) => {
+    el.style.background = (i === idx) ? 'rgba(79,142,247,0.07)' : '';
+    el.style.borderRadius = (i === idx) ? '6px' : '';
+  });
+}
+
+/* ── Clear all phone field values ── */
+function clearAllFields() {
+  for (let i = 0; i < FIELDS.length; i++) {
+    const v = document.getElementById('pfv'+i);
+    const c = document.getElementById('pfc'+i);
+    const f = document.getElementById('pf'+i);
+    if (v) v.textContent = '';
+    if (c) c.style.display = 'none';
+    if (f) f.classList.remove('active');
+  }
+  document.querySelectorAll('.phone-field').forEach(el => { el.style.background = ''; el.style.borderRadius = ''; });
+  document.querySelectorAll('.demo-field-item').forEach(el => el.classList.remove('active'));
 }
 
 /* ── Activate a field ── */
@@ -824,7 +845,19 @@ function activateField(idx) {
   if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
   if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
 
-  // reset all phone fields
+  // when cycling back to 0, blank everything first with a brief pause
+  if (idx === 0 && activeField !== -1) {
+    clearAllFields();
+    document.getElementById('kbdArea').style.opacity = '0';
+    setTimeout(() => _doActivate(idx), 600);
+    return;
+  }
+
+  _doActivate(idx);
+}
+
+function _doActivate(idx) {
+  // deactivate all inputs / list items
   document.querySelectorAll('.phone-field-input').forEach(el => el.classList.remove('active'));
   document.querySelectorAll('.cursor').forEach(el => el.style.display = 'none');
   document.querySelectorAll('.demo-field-item').forEach(el => el.classList.remove('active'));
@@ -832,45 +865,52 @@ function activateField(idx) {
   activeField = idx;
   const f = FIELDS[idx];
 
+  // activate phone field input box
   document.getElementById('pf'+idx).classList.add('active');
   document.getElementById('pfc'+idx).style.display = 'inline-block';
+
+  // highlight the whole row in the phone
+  highlightPhoneField(idx);
+
+  // activate right-panel list item
   document.getElementById('dfi'+idx).classList.add('active');
 
-  // swap keyboard with a quick fade
+  // swap keyboard with a fade
   const area = document.getElementById('kbdArea');
   area.style.opacity = '0';
-  area.style.transition = 'opacity 0.15s';
+  area.style.transition = 'opacity 0.2s';
   setTimeout(() => {
     area.innerHTML = '';
     area.appendChild(f.kbd());
     area.style.opacity = '1';
     startKeyFlash();
-  }, 150);
+  }, 200);
 
   // badge
-  const badge = document.getElementById('kbdBadge');
   document.getElementById('kbdBadgeIcon').textContent = f.icon;
   document.getElementById('kbdBadgeText').textContent = f.label;
-  badge.style.opacity = '1';
+  document.getElementById('kbdBadge').style.opacity = '1';
 
-  // type value letter by letter
+  // type value letter by letter — slower
   const valEl = document.getElementById('pfv'+idx);
-  if (!valEl.textContent) {
-    let pos = 0;
-    const target = f.value;
+  valEl.textContent = '';
+  let pos = 0;
+  const target = f.value;
+  // start typing after a short pause so the keyboard swap is visible first
+  setTimeout(() => {
     typeTimer = setInterval(() => {
       pos++;
       valEl.textContent = target.slice(0, pos);
       if (pos >= target.length) { clearInterval(typeTimer); typeTimer = null; }
-    }, 55);
-  }
+    }, 90);
+  }, 400);
 
-  // auto-advance
-  autoTimer = setTimeout(() => activateField((idx + 1) % FIELDS.length), 3600);
+  // auto-advance — longer pause so typing is fully visible
+  autoTimer = setTimeout(() => activateField((idx + 1) % FIELDS.length), 4200);
 }
 
-// kick off
-setTimeout(() => activateField(0), 700);
+// kick off — blank first, then start
+setTimeout(() => { clearAllFields(); _doActivate(0); }, 900);
 </script>
 </body>
 </html>
