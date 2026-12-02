@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- formaid.html | Updated: 2026-12-01 20:21 EST -->
+<!-- formaid.html | Updated: 2026-12-01 21:18 EST -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -325,8 +325,8 @@ footer {
   min-height: 28px; display: flex; align-items: center;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
-.phone-field-input.active { border-color: #4f8ef7; box-shadow: 0 0 0 2px rgba(79,142,247,0.2); }
-.phone-field.field-active { background: rgba(79,142,247,0.09); border-radius: 6px; padding: 2px 4px; margin: 0 -4px; }
+.phone-field-input.active { border-color: #4f8ef7; box-shadow: 0 0 0 2px rgba(79,142,247,0.25); }
+.phone-field.field-active { background: rgba(255,220,80,0.22); border-radius: 6px; padding: 3px 5px; margin: 0 -5px; outline: 1.5px solid rgba(255,200,30,0.5); }
 .phone-field-input .cursor {
   display: inline-block; width: 1.5px; height: 12px; background: #4f8ef7;
   margin-left: 1px; animation: blink 1s step-end infinite; vertical-align: middle;
@@ -804,19 +804,26 @@ function postalKbd() {
   return kbd;
 }
 
-/* ── Flash random keys — one at a time, slow ── */
-function startKeyFlash() {
-  if (litTimer) clearInterval(litTimer);
-  litTimer = setInterval(() => {
-    const area = document.getElementById('kbdArea');
-    if (!area) return;
-    const keys = area.querySelectorAll('.kbd-key:not(.dark):not(.blue):not(.space), .kbd-num-key:not(.dark)');
-    if (!keys.length) return;
-    area.querySelectorAll('.lit').forEach(k => k.classList.remove('lit'));
-    const k = keys[Math.floor(Math.random() * keys.length)];
-    k.classList.add('lit');
-    setTimeout(() => k.classList.remove('lit'), 350);
-  }, 800);
+/* ── Flash the key matching character ch; fall back to random ── */
+function flashKey(ch) {
+  const area = document.getElementById('kbdArea');
+  if (!area) return;
+  area.querySelectorAll('.lit').forEach(k => k.classList.remove('lit'));
+  if (!ch || ch === ' ') return;
+  const upper = ch.toUpperCase();
+  // find the key whose text matches
+  const all = area.querySelectorAll('.kbd-key, .kbd-num-key');
+  let target = null;
+  all.forEach(k => { if (k.childNodes[0] && k.childNodes[0].textContent === upper) target = k; });
+  if (!target) {
+    // fallback: random non-special key
+    const pool = area.querySelectorAll('.kbd-key:not(.dark):not(.blue):not(.space), .kbd-num-key:not(.dark)');
+    if (pool.length) target = pool[Math.floor(Math.random() * pool.length)];
+  }
+  if (target) {
+    target.classList.add('lit');
+    setTimeout(() => target.classList.remove('lit'), 320);
+  }
 }
 
 /* ── Highlight the active phone-field row ── */
@@ -894,7 +901,6 @@ function _doActivate(idx) {
     area.appendChild(newKbd);
     area.style.transition = 'opacity 0.18s';
     area.style.opacity = '1';
-    startKeyFlash();
 
     // start typing after keyboard is visible
     const valEl = document.getElementById('pfv'+idx);
@@ -908,8 +914,9 @@ function _doActivate(idx) {
         if (activeField !== idx) { clearInterval(typeTimer); typeTimer = null; return; }
         pos++;
         valEl.textContent = target.slice(0, pos);
+        flashKey(target[pos - 1]);
         if (pos >= target.length) { clearInterval(typeTimer); typeTimer = null; }
-      }, 95);
+      }, 150);
     }, 350);
   };
 
