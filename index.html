@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- formaid.html | Updated: 2026-12-01 21:18 EST -->
+<!-- formaid.html | Updated: 2026-12-01 21:05 EST -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -320,12 +320,12 @@ footer {
 .phone-field { display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
 .phone-field-label { font-size: 9px; color: #666; font-family: 'Inter', sans-serif; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
 .phone-field-input {
-  background: #fff; border: 1.5px solid #d8dae0; border-radius: 7px;
+  background: #f0f1f5; border: 1.5px solid #d8dae0; border-radius: 7px;
   padding: 6px 8px; font-size: 11px; color: #1a1c2e; font-family: 'Inter', sans-serif;
   min-height: 28px; display: flex; align-items: center;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
 }
-.phone-field-input.active { border-color: #4f8ef7; box-shadow: 0 0 0 2px rgba(79,142,247,0.25); }
+.phone-field-input.active { background: #fff; border-color: #4f8ef7; box-shadow: 0 0 0 2px rgba(79,142,247,0.25); }
 .phone-field.field-active { background: rgba(255,220,80,0.22); border-radius: 6px; padding: 3px 5px; margin: 0 -5px; outline: 1.5px solid rgba(255,200,30,0.5); }
 .phone-field-input .cursor {
   display: inline-block; width: 1.5px; height: 12px; background: #4f8ef7;
@@ -745,16 +745,18 @@ function datePicker() {
   wheels.appendChild(makeWheel(years, 2));
   kbd.appendChild(wheels);
 
-  // gentle wheel wobble
-  let tick = 0;
-  const anim = setInterval(() => {
-    tick++;
-    if (!document.getElementById('kbdArea').contains(kbd)) { clearInterval(anim); return; }
-    const tracks = kbd.querySelectorAll('.kbd-date-wheel-track');
-    if (tracks[0]) tracks[0].style.transform = `translateY(${Math.sin(tick*0.07)*3}px)`;
-    if (tracks[2]) tracks[2].style.transform = `translateY(${Math.sin(tick*0.05+1)*2}px)`;
-    if (tracks[4]) tracks[4].style.transform = `translateY(${Math.sin(tick*0.04+2)*2}px)`;
-  }, 50);
+  // gentle wheel wobble — started externally after insertion into DOM
+  kbd._startWobble = () => {
+    let tick = 0;
+    const anim = setInterval(() => {
+      tick++;
+      if (!document.body.contains(kbd)) { clearInterval(anim); return; }
+      const tracks = kbd.querySelectorAll('.kbd-date-wheel-track');
+      if (tracks[0]) tracks[0].style.transform = `translateY(${Math.sin(tick*0.07)*3}px)`;
+      if (tracks[2]) tracks[2].style.transform = `translateY(${Math.sin(tick*0.05+1)*2}px)`;
+      if (tracks[4]) tracks[4].style.transform = `translateY(${Math.sin(tick*0.04+2)*2}px)`;
+    }, 50);
+  };
 
   return kbd;
 }
@@ -856,10 +858,10 @@ function activateField(idx) {
   if (idx === 0 && activeField !== -1) {
     if (litTimer) { clearInterval(litTimer); litTimer = null; }
     const area = document.getElementById('kbdArea');
-    area.style.transition = 'opacity 0.2s';
+    area.style.transition = 'opacity 0.3s';
     area.style.opacity = '0';
     clearAllFields();
-    setTimeout(() => { area.innerHTML = ''; _doActivate(idx); }, 700);
+    setTimeout(() => { area.innerHTML = ''; _doActivate(idx); }, 900);
     return;
   }
 
@@ -867,10 +869,9 @@ function activateField(idx) {
 }
 
 function _doActivate(idx) {
-  // stop any running key flash immediately
   if (litTimer) { clearInterval(litTimer); litTimer = null; }
 
-  // deactivate all inputs / list items
+  // deactivate everything
   document.querySelectorAll('.phone-field-input').forEach(el => el.classList.remove('active'));
   document.querySelectorAll('.cursor').forEach(el => el.style.display = 'none');
   document.querySelectorAll('.demo-field-item').forEach(el => el.classList.remove('active'));
@@ -878,59 +879,61 @@ function _doActivate(idx) {
   activeField = idx;
   const f = FIELDS[idx];
 
-  // activate phone field input box + row highlight
-  document.getElementById('pf'+idx).classList.add('active');
-  document.getElementById('pfc'+idx).style.display = 'inline-block';
+  // Step 1 — highlight the field row immediately
   highlightPhoneField(idx);
-
-  // activate right-panel list item
   document.getElementById('dfi'+idx).classList.add('active');
-
-  // badge
   document.getElementById('kbdBadgeIcon').textContent = f.icon;
   document.getElementById('kbdBadgeText').textContent = f.label;
   document.getElementById('kbdBadge').style.opacity = '1';
 
-  // swap keyboard — fade out old, swap, fade in new; keyboard is ALWAYS present
   const area = document.getElementById('kbdArea');
-  const hasKbd = area.children.length > 0;
 
-  const doSwap = () => {
-    area.innerHTML = '';
-    const newKbd = f.kbd();
-    area.appendChild(newKbd);
-    area.style.transition = 'opacity 0.18s';
-    area.style.opacity = '1';
+  // Step 2 — after 1 s pause, swap keyboard
+  setTimeout(() => {
+    if (activeField !== idx) return;
 
-    // start typing after keyboard is visible
-    const valEl = document.getElementById('pfv'+idx);
-    valEl.textContent = '';
-    let pos = 0;
-    const target = f.value;
+    // fade out old keyboard
+    area.style.transition = 'opacity 0.2s';
+    area.style.opacity = '0';
+
     setTimeout(() => {
-      if (typeTimer) clearInterval(typeTimer);
-      typeTimer = setInterval(() => {
-        // keep cursor on the active field
-        if (activeField !== idx) { clearInterval(typeTimer); typeTimer = null; return; }
-        pos++;
-        valEl.textContent = target.slice(0, pos);
-        flashKey(target[pos - 1]);
-        if (pos >= target.length) { clearInterval(typeTimer); typeTimer = null; }
-      }, 150);
-    }, 350);
-  };
+      if (activeField !== idx) return;
+      area.innerHTML = '';
+      const newKbd = f.kbd();
+      area.appendChild(newKbd);
+      // start wobble after insertion (date picker)
+      if (typeof newKbd._startWobble === 'function') newKbd._startWobble();
 
-  if (hasKbd) {
-    area.style.transition = 'opacity 0.15s';
-    area.style.opacity = '0';
-    setTimeout(doSwap, 160);
-  } else {
-    area.style.opacity = '0';
-    setTimeout(doSwap, 50);
-  }
+      area.style.transition = 'opacity 0.25s';
+      area.style.opacity = '1';
 
-  // auto-advance
-  autoTimer = setTimeout(() => activateField((idx + 1) % FIELDS.length), 4500);
+      // activate input box (white bg, blue border) — visible now that keyboard is showing
+      document.getElementById('pf'+idx).classList.add('active');
+      document.getElementById('pfc'+idx).style.display = 'inline-block';
+
+      // Step 3 — after another 1 s pause, start typing
+      setTimeout(() => {
+        if (activeField !== idx) return;
+        const valEl = document.getElementById('pfv'+idx);
+        valEl.textContent = '';
+        let pos = 0;
+        const target = f.value;
+        if (typeTimer) clearInterval(typeTimer);
+        typeTimer = setInterval(() => {
+          if (activeField !== idx) { clearInterval(typeTimer); typeTimer = null; return; }
+          pos++;
+          valEl.textContent = target.slice(0, pos);
+          flashKey(target[pos - 1]);
+          if (pos >= target.length) { clearInterval(typeTimer); typeTimer = null; }
+        }, 190);
+      }, 1000);
+
+    }, 220); // keyboard swap delay (after fade-out)
+  }, 1000); // pause after field highlight
+
+  // total cycle: 1s + 0.22s swap + 1s + typing(~190ms×chars) + buffer → ~6.5s
+  const typingMs = f.value.length * 190;
+  autoTimer = setTimeout(() => activateField((idx + 1) % FIELDS.length), 1000 + 220 + 1000 + typingMs + 800);
 }
 
 // kick off — blank first, then start
